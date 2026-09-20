@@ -191,6 +191,9 @@ Issue templates ([`.github/ISSUE_TEMPLATE`](.github/ISSUE_TEMPLATE)): structured
 | 8 | 2026-09-11 | **Merged docker-watchdog** into single script; launchd self-heal (`launchctl print gui/uid/label` → re-bootstrap if dropped); Docker Desktop guard |
 | **9** | **2026-09-11** | **Multi-agent restart-loop protection**: 300 s cooldown after any restart; warm-up request (`max_tokens=1`) cuts TTFT from ~25 s to <3 s |
 | **9.1** | **2026-09-11** | **Model-load poll after restart** (30 s) — ensures warm-up fires only when the model is actually loaded; fixes v9 edge case where `model=none` (lazy load) caused warm-up to be skipped |
+| **9.2** | **2026-09-17** | **ANE GPU timeout recovery**: Check C detects ANE errors (`kIOGPUCommandBufferCallbackError*`) and logs `ANE-DEAD`; after a restart the model is actively re-loaded via a real request (not just polled) — cuts the post-restart "no model" gap from ~23 min to <60 s; warm-up uses `max_tokens=8` |
+| **9.3** | **2026-09-17** | **ANE/GPU error-storm detection**: incremental scan of `server.log` each tick; ≥3 GPU errors in one window → restart (GPU penalty period bans all submissions — restart is the only clean reset); single errors are WARN-only; 300 s cooldown prevents restart storms |
+| **9.11** | **2026-09-20** | **Self-heal label fix**: `ME_LABEL` default was `com.ricky.omlx-watchdog` but the installed plist is `com.ricky8848.omlx-watchdog`, so launchd self-heal bootstrap silently failed every tick; now defaults to the correct label (still overridable via `OMLX_WATCHDOG_LAUNCHD_LABEL`) |
 
 ## Works with
 
